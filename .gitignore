@@ -8,10 +8,14 @@ env/
 
 # Django
 db.sqlite3
+*.sqlite3
 staticfiles/
 media/
 *.log
 schema.yml
+
+# Kubernetes secrets created from the example file
+k8s/secret.yaml
 
 # Local configuration and runtime data
 .env
