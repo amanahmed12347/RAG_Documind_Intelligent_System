@@ -26,6 +26,8 @@ def _event_stream(data, user_id):
 
 
 class AskView(APIView):
+    serializer_class = AskSerializer
+
     def post(self, request):
         serializer = AskSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -33,6 +35,8 @@ class AskView(APIView):
 
 
 class AskStreamView(APIView):
+    serializer_class = AskSerializer
+
     def post(self, request):
         serializer = AskSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

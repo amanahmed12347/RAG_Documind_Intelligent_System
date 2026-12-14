@@ -12,6 +12,7 @@ from accounts.serializers import LoginSerializer, SignupSerializer
 class SignupView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
+    serializer_class = SignupSerializer
 
     def post(self, request):
         serializer = SignupSerializer(data=request.data)
@@ -23,6 +24,7 @@ class SignupView(APIView):
 class LoginView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
+    serializer_class = LoginSerializer
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)

@@ -1,10 +1,14 @@
-"""Conversation API routes."""
+"""Conversation API routes (trailing slash optional)."""
 
-from django.urls import path
+from django.urls import re_path
 
 from conversations import views
 
 urlpatterns = [
-    path("", views.ConversationListView.as_view(), name="conversation-list"),
-    path("<str:conversation_id>", views.ConversationDetailView.as_view(), name="conversation-detail"),
+    re_path(r"^/?$", views.ConversationListView.as_view(), name="conversation-list"),
+    re_path(
+        r"^/?(?P<conversation_id>[^/]+)/?$",
+        views.ConversationDetailView.as_view(),
+        name="conversation-detail",
+    ),
 ]

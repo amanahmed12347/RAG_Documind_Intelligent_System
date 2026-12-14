@@ -1,10 +1,10 @@
-"""Account API routes."""
+"""Account API routes (trailing slash optional)."""
 
-from django.urls import path
+from django.urls import re_path
 
 from accounts import views
 
 urlpatterns = [
-    path("signup", views.SignupView.as_view(), name="signup"),
-    path("login", views.LoginView.as_view(), name="login"),
+    re_path(r"^signup/?$", views.SignupView.as_view(), name="signup"),
+    re_path(r"^login/?$", views.LoginView.as_view(), name="login"),
 ]

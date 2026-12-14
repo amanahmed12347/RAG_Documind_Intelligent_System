@@ -13,6 +13,8 @@ from conversations.serializers import (
 
 
 class ConversationListView(APIView):
+    serializer_class = ConversationCreateSerializer
+
     def get(self, request):
         return Response(repository.list_by_user(request.user.email))
 
@@ -28,6 +30,8 @@ class ConversationListView(APIView):
 
 
 class ConversationDetailView(APIView):
+    serializer_class = ConversationRenameSerializer
+
     def patch(self, request, conversation_id):
         conversation = repository.find_by_user_and_id(
             request.user.email, conversation_id
