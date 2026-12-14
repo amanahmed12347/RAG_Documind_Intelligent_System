@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: documind-rag
+  labels:
+    app.kubernetes.io/name: documind-rag
+spec:
+  # The vector index lives in a JSON file. Keep one replica so every request
+  # sees the same in-memory index; scale out after moving to a shared store.
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: documind-rag
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: documind-rag
+    spec:
+      containers:
+        - name: web
+          image: documind/rag-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: documind-config
+            - secretRef:
+                name: documind-secrets
+          volumeMounts:
+            - name: vector-data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+      volumes:
+        - name: vector-data
+          persistentVolumeClaim:
+            claimName: documind-vector-data

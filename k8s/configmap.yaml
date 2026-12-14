@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: documind-config
+  labels:
+    app.kubernetes.io/name: documind-rag
+data:
+  DEBUG: "false"
+  ALLOWED_HOSTS: "*"
+  PORT: "8080"
+  VECTOR_FILE_PATH: /data/vectors.json
+  OPENROUTER_BASE_URL: https://openrouter.ai/api/v1
+  OPENROUTER_MODEL: openai/gpt-4o-mini
+  OPENROUTER_TEMPERATURE: "0.1"
+  OPENROUTER_TIMEOUT_SECONDS: "60"
+  EMBEDDING_MODEL: text-embedding-3-small
+  EMBEDDING_DIMENSION: "384"
+  RAG_CHUNK_SIZE: "900"
+  RAG_CHUNK_OVERLAP: "150"
+  RAG_DEFAULT_TOP_K: "5"
+  RAG_MAX_CONTEXT_CHARS: "7000"
+  RAG_MIN_RELEVANCE_SCORE: "0.15"
