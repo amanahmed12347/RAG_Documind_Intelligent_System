@@ -1,6 +1,7 @@
 """MongoDB access for conversations."""
 
 from datetime import datetime, timezone
+from uuid import uuid4
 
 from config.mongo import conversations
 from config.utils import isoformat
@@ -28,13 +29,13 @@ def find_by_user_and_id(user_id, conversation_id):
 def create(user_id, title):
     now = datetime.now(timezone.utc)
     conversation = {
+        "_id": str(uuid4()),
         "userId": user_id,
         "title": title,
         "createdAt": now,
         "updatedAt": now,
     }
-    result = conversations().insert_one(conversation)
-    conversation["_id"] = result.inserted_id
+    conversations().insert_one(conversation)
     return conversation
 
 
