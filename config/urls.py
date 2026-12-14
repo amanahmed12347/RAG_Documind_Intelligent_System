@@ -11,6 +11,7 @@ urlpatterns = [
     path("upload", document_views.UploadView.as_view(), name="upload"),
     path("upload/multi", document_views.MultiUploadView.as_view(), name="upload-multi"),
     path("api/documents/", include("documents.urls")),
+    path("api/conversations/", include("conversations.urls")),
     path("actuator/health", views.health, name="health"),
     path("v3/api-docs/", SpectacularAPIView.as_view(), name="schema"),
     path(
