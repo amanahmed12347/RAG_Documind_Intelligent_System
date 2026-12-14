@@ -1,8 +1,10 @@
 """Django settings for the DocuMind RAG backend."""
 
 import os
+import sys
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -30,11 +32,18 @@ def env_float(name, default):
         return default
 
 
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "django-insecure-documind-change-this-in-production",
-)
 DEBUG = env_bool("DEBUG", False)
+TESTING = "test" in sys.argv or env_bool("DJANGO_TESTING", False)
+
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if DEBUG or TESTING:
+        SECRET_KEY = "django-insecure-dev-only-documind-secret-key"
+    else:
+        raise ImproperlyConfigured(
+            "SECRET_KEY is required. Set it in .env or the process environment."
+        )
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv("ALLOWED_HOSTS", "*").split(",")
@@ -118,10 +127,14 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 25 * 1024 * 1024
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/quickbite")
 
 # JWT
-JWT_SECRET = os.getenv(
-    "JWT_SECRET",
-    "REDACTED_OLD_JWT_SECRET",
-)
+JWT_SECRET = os.getenv("JWT_SECRET", "").strip()
+if not JWT_SECRET:
+    if DEBUG or TESTING:
+        JWT_SECRET = "dev-only-jwt-secret-not-for-production"
+    else:
+        raise ImproperlyConfigured(
+            "JWT_SECRET is required. Set it in .env or the process environment."
+        )
 JWT_EXPIRATION_MS = env_int("JWT_EXPIRATION_MS", 86400000)
 
 # Retrieval-Augmented Generation

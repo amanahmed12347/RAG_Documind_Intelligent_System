@@ -4,7 +4,9 @@ namespace: documind
 resources:
   - namespace.yaml
   - configmap.yaml
-  - secret.example.yaml
+  # Create this from secret.example.yaml and fill in real values. It is
+  # gitignored so placeholder secrets are never applied by accident.
+  - secret.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml

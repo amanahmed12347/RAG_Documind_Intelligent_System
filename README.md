@@ -233,15 +233,24 @@ copy .env.example .env    # Windows
 cp .env.example .env      # macOS / Linux
 ```
 
+Generate fresh signing secrets:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(64))"  # SECRET_KEY
+python -c "import secrets; print(secrets.token_urlsafe(48))"  # JWT_SECRET
+```
+
 Edit `.env`:
 
 ```text
 MONGO_URI=mongodb+srv://user:pass@cluster.example.mongodb.net/quickbite
 OPENROUTER_API_KEY=sk-or-v1-...
-JWT_SECRET=your-48-char-secret
-SECRET_KEY=your-django-secret
+JWT_SECRET=<generated-48-byte-value>
+SECRET_KEY=<generated-64-byte-value>
 VECTOR_FILE_PATH=./data/vectors.json
 ```
+
+`SECRET_KEY` and `JWT_SECRET` are required outside `DEBUG`/tests. The app fails fast at startup if either is missing, so a production container can never silently use a known fallback. Changing `JWT_SECRET` invalidates existing tokens and forces users to log in again.
 
 ### 4. Run locally
 
@@ -264,6 +273,22 @@ python manage.py test tests -v 2
 ```
 
 The suite covers chunking, PDF normalization, static/frontend wiring, health checks, JWT rejection, and API error envelopes without requiring MongoDB or OpenRouter.
+
+---
+
+## Security
+
+- `.env`, `.env.*` (except `.env.example`), `k8s/secret.yaml`, `db.sqlite3`, `data/`, `staticfiles/`, `media/`, and `.venv/` are gitignored.
+- No API keys, MongoDB credentials, or signing secrets are committed. Generate fresh values for every environment:
+  ```bash
+  python -c "import secrets; print(secrets.token_urlsafe(64))"  # SECRET_KEY
+  python -c "import secrets; print(secrets.token_urlsafe(48))"  # JWT_SECRET
+  ```
+- The app refuses to start outside `DEBUG`/tests when `SECRET_KEY` or `JWT_SECRET` is missing.
+- `k8s/kustomization.yaml` expects `k8s/secret.yaml`. Create it from `k8s/secret.example.yaml`; the real file is gitignored.
+- Render secret variables are declared with `sync: false` in `render.yaml`.
+- If a secret is ever exposed, rotate it immediately. If it is in Git history, purge it with `git filter-repo` or BFG and force-push.
+- Add `gitleaks` or `trufflehog` to CI to catch future leaks.
 
 ---
 
@@ -301,6 +326,8 @@ cp k8s/secret.example.yaml k8s/secret.yaml
 # edit k8s/secret.yaml
 ```
 
+`k8s/secret.yaml` is gitignored and required by `k8s/kustomization.yaml`; the example file is only a template.
+
 3. Point `k8s/kustomization.yaml` at your image, then apply:
 
 ```bash
@@ -327,10 +354,12 @@ Update the Ingress host (`documind.example.com`) before deploying.
 ```text
 MONGO_URI=mongodb+srv://...
 OPENROUTER_API_KEY=sk-or-v1-...
-JWT_SECRET=...
-SECRET_KEY=...
+JWT_SECRET=<generated-48-byte-value>
+SECRET_KEY=<generated-64-byte-value>
 VECTOR_FILE_PATH=/data/vectors.json
 ```
+
+Use the generation commands from the Security section for `JWT_SECRET` and `SECRET_KEY`.
 
 Render sets `PORT` automatically; the container binds to it through Gunicorn.
 

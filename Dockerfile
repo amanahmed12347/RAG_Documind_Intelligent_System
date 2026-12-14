@@ -14,7 +14,9 @@ RUN python -m pip install --upgrade pip && \
 
 COPY . .
 
-RUN python manage.py collectstatic --noinput
+RUN SECRET_KEY=build-only-not-a-real-secret \
+    JWT_SECRET=build-only-not-a-real-secret \
+    python manage.py collectstatic --noinput
 
 EXPOSE 8080
 
