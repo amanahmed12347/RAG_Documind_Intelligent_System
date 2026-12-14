@@ -7,6 +7,9 @@ from config import views
 from documents import views as document_views
 
 urlpatterns = [
+    path("", views.index, name="index"),
+    path("index.html", views.index, name="index-html"),
+    path("favicon.ico", views.favicon, name="favicon"),
     path("api/auth/", include("accounts.urls")),
     path("upload", document_views.UploadView.as_view(), name="upload"),
     path("upload/multi", document_views.MultiUploadView.as_view(), name="upload-multi"),
