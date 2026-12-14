@@ -4,9 +4,13 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from config import views
+from documents import views as document_views
 
 urlpatterns = [
     path("api/auth/", include("accounts.urls")),
+    path("upload", document_views.UploadView.as_view(), name="upload"),
+    path("upload/multi", document_views.MultiUploadView.as_view(), name="upload-multi"),
+    path("api/documents/", include("documents.urls")),
     path("actuator/health", views.health, name="health"),
     path("v3/api-docs/", SpectacularAPIView.as_view(), name="schema"),
     path(
